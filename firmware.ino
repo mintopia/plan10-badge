@@ -15,7 +15,7 @@
 byte pixels[NUM_PIXELS * 3];
 tinyNeoPixel leds = tinyNeoPixel(NUM_PIXELS, LED_PIN, NEO_GRB, pixels);
 
-bool unlocked = true;
+bool unlocked = false;
 bool nedry = false;
 char buffer [80];
 int count = 0;
@@ -77,6 +77,9 @@ void readFromSerial() {
   while (Serial.available()) {
     char c = Serial.read();
     Serial.print(c);
+    if (c == '\r') {
+      continue;
+    }
     if (c == '\n' || count == sizeof(buffer)-1) {
       buffer[count] = '\0';
       count = 0;
@@ -129,5 +132,5 @@ void readFromSerial() {
 }
 
 void printWelcome() {
-  Serial.println("\n     _.-^^---....,,--\n _--                  --_\n<        Vault 99        >)\n|                         |\n \._                   _./\n    ```--. . , ; .--'''\n          | |   |\n       .-=||  | |=-.\n       `-=#$%&%$#=-'\n          | ;  :|\n _____.,-#%&$@%#&#~,._____\n");
+  Serial.println("\n     _.-^^---....,,--\n _--                  --_\n<        Vault 99        >)\n|                         |\n \\._                   _./\n    ```--. . , ; .--'''\n          | |   |\n       .-=||  | |=-.\n       `-=#$%&%$#=-'\n          | ;  :|\n _____.,-#%&$@%#&#~,._____\n");
 }
