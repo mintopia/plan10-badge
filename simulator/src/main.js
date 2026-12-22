@@ -121,7 +121,8 @@ async function start() {
     $("line").value = history[cursor] ?? "";
   };
 
-  scene.setMask("Green");
+  $("mask").value = "Blue";
+  scene.setMask("Blue");
   scene.setRoomLight($("light").value / 100);
   setCable(false);
   setPower(true);

@@ -36,11 +36,11 @@ button{cursor:pointer}button:hover:not(:disabled){background:#313a3e}
 form{display:flex;gap:8px}#line{flex:1;background:var(--screen);color:var(--phosphor)}
 #send{background:var(--tint);border-color:var(--tint);color:#1b1a12;font-weight:600}#send:hover:not(:disabled){background:#d8c380}
 input[type=range],input[type=checkbox]{accent-color:var(--tint)}
-h2{font-size:14px;font-weight:600;margin:0}
+summary{font-weight:600;cursor:pointer}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:3px 14px;margin:0;font-size:13px}
 dt{color:var(--soft)}dd{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 dd.wide{grid-column:2/-1}
-.memory{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.memory{border-top:1px solid var(--line);padding-top:12px}.memory dl{margin:10px 0}
 @media(max-width:860px){body{height:auto;grid-template-columns:minmax(0,1fr)}.stage{position:relative;height:54dvh}aside{overflow:visible}#screen{flex:none;height:300px}#line,select{font-size:16px}.bar{position:static;padding:10px 18px;gap:8px;background:var(--panel)}.bar>*{padding-left:0;background:none}.bar .pair{border:1px solid var(--line)}}
 </style>
 </head>
@@ -64,15 +64,16 @@ dd.wide{grid-column:2/-1}
     <label>Send ending <select id="ending"><option>LF</option><option>CRLF</option><option>CR</option><option>None</option></select></label>
     <label><input id="newline" type="checkbox" checked> LF returns the cursor</label>
   </div>
-  <section class="memory">
-    <div class="row" style="justify-content:space-between"><h2>Firmware memory</h2><button id="erase">Erase EEPROM and restart</button></div>
+  <details class="memory">
+    <summary>Firmware memory</summary>
     <dl>
       <dt>unlocked</dt><dd id="v-unlocked"></dd><dt>EEPROM[42]</dt><dd id="v-eeprom"></dd>
       <dt>nedry</dt><dd id="v-nedry"></dd><dt>wrongCount</dt><dd id="v-wrongCount"></dd>
       <dt>hue</dt><dd id="v-hue"></dd><dt>RX bytes lost</dt><dd id="v-overruns"></dd>
       <dt>buffer</dt><dd id="v-buffer" class="wide"></dd>
     </dl>
-  </section>
+    <button id="erase">Erase EEPROM and restart</button>
+  </details>
 </aside>
 <script>/*BUNDLE*/</script>
 </body>
