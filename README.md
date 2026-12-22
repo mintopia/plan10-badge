@@ -8,6 +8,12 @@ The original design was missing reverse polarity protection. I've thrown a diode
 
 The badge has hints to the solution printed on it and if you read the code, you can see how it works.
 
+## Simulator
+
+[Try the badge in your browser](https://mintopia.github.io/plan10-badge/). It runs `firmware.ino`, compiled to WebAssembly, on a 3D model of the board with an emulated serial port.
+
+To build it locally, run `simulator/build.sh` and open `simulator/index.html`. This needs Node.js and [uv](https://docs.astral.sh/uv/). After changing the PCB, run `npm run board` in `simulator/` first, which also needs KiCad and Python 3.
+
 ## Thanks
 
 Thanks to people in the DEFCON 32 Badge Hacking discord for inspiration and everyone in the #BadgeLife community.

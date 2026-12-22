@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P-LAN #10 badge simulator</title>
+<style>
+:root{color-scheme:dark;--panel:#1b2022;--line:#343c3f;--text:#e3e5e0;--soft:#a3aca9;--tint:#c9b26b;--screen:#0e1513;--phosphor:#a9dcc0;
+  font:14px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;color:var(--text);background:#07090a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,470px)}
+.view{position:relative;overflow:hidden}
+.stage{position:absolute;inset:0}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.bar{position:absolute;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;pointer-events:none}
+.bar>*{pointer-events:auto;background:#1b2022e6;border-radius:6px;padding:4px 10px;min-height:36px;display:flex;align-items:center;gap:8px}
+.bar .pair{padding:0;gap:0;overflow:hidden}
+.bar .pair button{border:0;border-radius:0;background:none}
+.bar .pair button+button{border-left:1px solid var(--line)}
+#tip{position:absolute;max-width:240px;padding:7px 10px;background:#1b2022f2;border-radius:5px;pointer-events:none;font-size:13px}
+#tip b{display:block}#tip span{color:var(--soft)}
+aside{background:var(--panel);display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto}
+header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}
+h1{font-size:18px;margin:0;font-weight:600}
+#status{color:var(--soft);font-variant-numeric:tabular-nums}
+button,select,input[type=text]{font:inherit;color:inherit;background:#262d30;border:1px solid var(--line);border-radius:5px;padding:6px 11px;min-height:36px}
+button{cursor:pointer}button:hover:not(:disabled){background:#313a3e}
+:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--tint);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.row label,.bar label{color:var(--soft);display:flex;gap:7px;align-items:center}
+#screen,#line,dd{font-family:ui-monospace,Menlo,Consolas,monospace}
+#screen{flex:1 1 260px;min-height:220px;margin:0;padding:12px;background:var(--screen);color:var(--phosphor);border-radius:5px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.35}
+#screen:empty::before{content:attr(data-hint);color:var(--soft)}
+form{display:flex;gap:8px}#line{flex:1;background:var(--screen);color:var(--phosphor)}
+#send{background:var(--tint);border-color:var(--tint);color:#1b1a12;font-weight:600}#send:hover:not(:disabled){background:#d8c380}
+input[type=range],input[type=checkbox]{accent-color:var(--tint)}
+h2{font-size:14px;font-weight:600;margin:0}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:3px 14px;margin:0;font-size:13px}
+dt{color:var(--soft)}dd{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dd.wide{grid-column:2/-1}
+.memory{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+@media(max-width:860px){body{height:auto;grid-template-columns:minmax(0,1fr)}.stage{position:relative;height:54dvh}aside{overflow:visible}#screen{flex:none;height:300px}#line,select{font-size:16px}.bar{position:static;padding:10px 18px;gap:8px;background:var(--panel)}.bar>*{padding-left:0;background:none}.bar .pair{border:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<main class="view">
+  <div class="stage"><canvas id="stage" aria-label="3D model of the badge. Drag to rotate, scroll to zoom."></canvas>
+  <div id="tip" hidden><b></b><span></span></div></div>
+  <div class="bar">
+    <div class="pair"><button id="front">Component side</button><button id="back">99 side</button></div>
+    <label>Room light <input id="light" type="range" min="0" max="100" value="22"></label>
+    <label>Solder mask <select id="mask"></select></label>
+  </div>
+</main>
+<aside>
+  <header><h1>P-LAN #10 badge</h1><span id="status">Starting</span></header>
+  <div class="row"><button id="power">Remove batteries</button><button id="cable">Plug in serial</button><button id="clear">Clear screen</button></div>
+  <pre id="screen" role="log" tabindex="0" aria-label="Serial output"></pre>
+  <form id="form"><input id="line" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" aria-label="Text to send"><button id="send">Send</button></form>
+  <div class="row">
+    <label>Baud <select id="baud"><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>115200</option></select></label>
+    <label>Send ending <select id="ending"><option>LF</option><option>CRLF</option><option>CR</option><option>None</option></select></label>
+    <label><input id="newline" type="checkbox" checked> LF returns the cursor</label>
+  </div>
+  <section class="memory">
+    <div class="row" style="justify-content:space-between"><h2>Firmware memory</h2><button id="erase">Erase EEPROM and restart</button></div>
+    <dl>
+      <dt>unlocked</dt><dd id="v-unlocked"></dd><dt>EEPROM[42]</dt><dd id="v-eeprom"></dd>
+      <dt>nedry</dt><dd id="v-nedry"></dd><dt>wrongCount</dt><dd id="v-wrongCount"></dd>
+      <dt>hue</dt><dd id="v-hue"></dd><dt>RX bytes lost</dt><dd id="v-overruns"></dd>
+      <dt>buffer</dt><dd id="v-buffer" class="wide"></dd>
+    </dl>
+  </section>
+</aside>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
